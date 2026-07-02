@@ -50,6 +50,9 @@ class Specification(ControlSurfaceSpecification):
 
 class APC_Key_25_mk2_Exp(ControlSurface):
 
+    def __init__(self, *a, **k):
+        (super().__init__)(Specification, *a, **k)
+
     def setup(self):
         super().setup()
         self.component_map["Encoder_Modes"].selected_mode = "send"
