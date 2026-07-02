@@ -18,7 +18,6 @@ from .elements import Elements
 from .mappings import create_mappings
 
 SUSTAIN_CC = 64
-K4_ENCODER_CC = 51
 
 
 def get_capabilities():
@@ -61,7 +60,6 @@ class APC_Key_25_mk2_Custom(ControlSurface):
         super().setup()
         self.component_map["Encoder_Modes"].selected_mode = "send"
         self._APC_Key_25_mk2_Custom__on_shift.subject = self.elements.shift_button
-        self._APC_Key_25_mk2_Custom__on_k4_encoder.subject = self.elements.encoders_raw[3]
 
     def receive_midi(self, midi_bytes):
         if self._is_sustain_press(midi_bytes):
@@ -72,23 +70,6 @@ class APC_Key_25_mk2_Custom(ControlSurface):
             self._sustain_pressed = False
         super().receive_midi(midi_bytes)
 
-    def process_midi_bytes(self, midi_bytes, midi_processor):
-        # Encoder CCs are routed here, not always through receive_midi first.
-        if self._shift_is_active() and self._is_k4_encoder_message(midi_bytes):
-            if midi_bytes[2] != 0:
-                self._apply_tempo_delta(self._encoder_step_delta(midi_bytes[2]))
-            return
-        super().process_midi_bytes(midi_bytes, midi_processor)
-
-    @listens("value")
-    def __on_k4_encoder(self, value):
-        # Fallback if a relative encoder update still reaches the element.
-        if not self._shift_is_active():
-            return
-        delta = self._encoder_step_delta(value)
-        if delta:
-            self._apply_tempo_delta(delta)
-
     @listens("is_pressed")
     def __on_shift(self, is_pressed):
         if is_pressed and self._sustain_pressed:
@@ -96,24 +77,6 @@ class APC_Key_25_mk2_Custom(ControlSurface):
 
     def _shift_is_active(self):
         return bool(self.elements.shift_button.is_pressed)
-
-    @staticmethod
-    def _is_k4_encoder_message(midi_bytes):
-        return (
-            len(midi_bytes) >= 3
-            and (midi_bytes[0] & 0xF0) == 0xB0
-            and midi_bytes[1] == K4_ENCODER_CC
-        )
-
-    @staticmethod
-    def _encoder_step_delta(value):
-        if value == 0 or value == 64:
-            return 0
-        return 1 if value > 64 else -1
-
-    def _apply_tempo_delta(self, delta):
-        with self.component_guard():
-            self.song.tempo = max(20.0, min(999.0, self.song.tempo + delta))
 
     @staticmethod
     def _is_sustain_press(midi_bytes):
