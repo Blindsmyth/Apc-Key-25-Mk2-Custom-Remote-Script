@@ -59,24 +59,31 @@ class APC_Key_25_mk2_Exp(ControlSurface):
         self._APC_Key_25_mk2_Exp__on_shift.subject = self.elements.shift_button
         self._APC_Key_25_mk2_Exp__on_record.subject = self.elements.record_button
 
-    @listens("is_pressed")
-    def __on_record(self, is_pressed):
-        if is_pressed and self._shift_is_active():
+    @listens("value")
+    def __on_record(self):
+        if self._shift_and_record_pressed():
             self._tasks.add(task.run(self._reset_sends_a_and_b))
 
-    @listens("is_pressed")
-    def __on_shift(self, is_pressed):
-        if is_pressed and self.elements.record_button.is_pressed:
+    @listens("value")
+    def __on_shift(self):
+        if self._shift_and_record_pressed():
             self._tasks.add(task.run(self._reset_sends_a_and_b))
 
-    def _shift_is_active(self):
-        return bool(self.elements.shift_button.is_pressed)
+    def _shift_and_record_pressed(self):
+        return (
+            self.elements.shift_button.is_pressed()
+            and self.elements.record_button.is_pressed()
+        )
 
     def _reset_sends_a_and_b(self):
         with self.component_guard():
-            for track in self.song.tracks:
-                sends = track.mixer_device.sends
-                if len(sends) > 0:
-                    sends[0].value = 0.0
-                if len(sends) > 1:
-                    sends[1].value = 0.0
+            self.song.begin_undo_step()
+            try:
+                for track in self.song.tracks:
+                    sends = track.mixer_device.sends
+                    if len(sends) > 0:
+                        sends[0].value = sends[0].min
+                    if len(sends) > 1:
+                        sends[1].value = sends[1].min
+            finally:
+                self.song.end_undo_step()
