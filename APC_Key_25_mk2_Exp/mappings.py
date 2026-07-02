@@ -36,7 +36,7 @@ def create_mappings(control_surface):
     # Inverted vs stock: lower-row navigation + encoder-mode buttons are default (no Shift).
     # Stock puts those on Shift; we put track-button mode selection on Shift instead.
     # Shift+K4 tempo is handled via Transport.tempo_coarse_encoder mapping.
-    # Shift+Rec send reset is handled in __init__.py (record is not mapped in shift mode).
+    # Shift+Rec send reset is handled via receive_midi in __init__.py.
     mappings["Main_Modes"] = dict(
         shift_button="shift_button",
         default=dict(

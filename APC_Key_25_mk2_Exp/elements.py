@@ -12,7 +12,6 @@ class Elements(ElementsBase):
         self.add_button(81, "Stop_All_Clips_Button", msg_type=MIDI_NOTE_TYPE)
         self.add_button(91, "Play_Button", msg_type=MIDI_NOTE_TYPE)
         self.add_button(93, "Record_Button", msg_type=MIDI_NOTE_TYPE)
-        self.add_modified_control(control=self.record_button, modifier=self.shift_button)
         self.add_button_matrix(
             create_matrix_identifiers(0, 40, width=8, flip_rows=True),
             "Clip_Launch_Buttons",
