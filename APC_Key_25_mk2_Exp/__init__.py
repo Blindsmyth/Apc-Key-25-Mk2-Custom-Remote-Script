@@ -56,24 +56,14 @@ class APC_Key_25_mk2_Exp(ControlSurface):
     def setup(self):
         super().setup()
         self.component_map["Encoder_Modes"].selected_mode = "send"
-        self._APC_Key_25_mk2_Exp__on_shift.subject = self.elements.shift_button
-        self._APC_Key_25_mk2_Exp__on_record.subject = self.elements.record_button
-
-    @listens("value")
-    def __on_record(self):
-        if self._shift_and_record_pressed():
-            self._tasks.add(task.run(self._reset_sends_a_and_b))
-
-    @listens("value")
-    def __on_shift(self):
-        if self._shift_and_record_pressed():
-            self._tasks.add(task.run(self._reset_sends_a_and_b))
-
-    def _shift_and_record_pressed(self):
-        return (
-            self.elements.shift_button.is_pressed()
-            and self.elements.record_button.is_pressed()
+        self._APC_Key_25_mk2_Exp__on_record_with_shift.subject = (
+            self.elements.record_button_with_shift
         )
+
+    @listens("value")
+    def __on_record_with_shift(self, value):
+        if value > 0:
+            self._tasks.add(task.run(self._reset_sends_a_and_b))
 
     def _reset_sends_a_and_b(self):
         with self.component_guard():
